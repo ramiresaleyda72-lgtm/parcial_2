@@ -1,0 +1,36 @@
+{% extends 'layout.html' %}
+{% block title %}Panel de Tareas{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Mis Tareas</h2>
+  <a class="btn btn-success" href="{{ url_for('create_task') }}">➕ Nueva Tarea</a>
+</div>
+<hr>
+{% if tasks|length == 0 %}
+  <p>No tienes tareas registradas.</p>
+{% else %}
+  <div class="list-group">
+    {% for t in tasks %}
+      <div class="list-group-item d-flex justify-content-between align-items-start">
+        <div>
+          <h5 style="text-decoration: {{ 'line-through' if t['completed'] else 'none' }};">
+            {{ t['title'] }}
+          </h5>
+          <p class="mb-1">{{ t['description'] }}</p>
+        </div>
+        <div class="btn-group-vertical">
+          <form method="post" action="{{ url_for('toggle_task', id=t['id']) }}">
+            <button class="btn btn-sm btn-outline-primary">
+              {% if t['completed'] %}Desmarcar{% else %}Marcar{% endif %}
+            </button>
+          </form>
+          <a class="btn btn-sm btn-outline-warning" href="{{ url_for('edit_task', id=t['id']) }}">Editar</a>
+          <form method="post" action="{{ url_for('delete_task', id=t['id']) }}" onsubmit="return confirm('¿Eliminar esta tarea?')">
+            <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}
